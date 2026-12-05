@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SK Informática — Quadro Kanban</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; padding: 1rem; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; padding: 0.8rem 1.2rem; border-radius: 6px; margin-bottom: 1rem; }
+    nav a { color: #93c5fd; text-decoration: none; margin-left: 1rem; font-weight: bold; }
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .col { background: #e2e8f0; padding: 1rem; border-radius: 6px; }
+    .os-card { background: #fff; padding: 0.9rem; border-radius: 6px; margin-top: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .btn { display: inline-block; margin-top: 0.5rem; padding: 0.45rem 0.75rem; background: #16a34a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
+    .btn-estoque { background: #1d4ed8; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>SK Informática</strong> — Painel de O.S.</div>
+    <nav>
+      <a href="{{ url_for('estoque') }}">Baixa de Estoque</a>
+      <a href="{{ url_for('logout') }}">Sair</a>
+    </nav>
+  </header>
+
+  <main class="board">
+    {% for coluna in ['Aguardando', 'Em Manutenção', 'Concluído'] %}
+      <section class="col" aria-label="Coluna {{ coluna }}">
+        <h2>{{ coluna }}</h2>
+        {% for os in ordens if os['status'] == coluna %}
+          <article class="os-card">
+            <strong>O.S. {{ os['id'] }}</strong><br>
+            Cliente: {{ os['cliente'] }}<br>
+            Equipamento: {{ os['equipamento'] }}<br>
+
+            {% if coluna == 'Aguardando' %}
+              <form method="POST" action="{{ url_for('mover_os', os_id=os['id'], novo_status='Em Manutenção') }}">
+                <button class="btn" type="submit">Mover para Em Manutenção</button>
+              </form>
+            {% elif coluna == 'Em Manutenção' %}
+              <form method="POST" action="{{ url_for('mover_os', os_id=os['id'], novo_status='Concluído') }}">
+                <button class="btn" type="submit">Mover para Concluído</button>
+              </form>
+            {% elif coluna == 'Concluído' %}
+              <a class="btn btn-estoque" href="{{ url_for('estoque') }}">Finalizar e Baixar Peça</a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </main>
+</body>
+</html>

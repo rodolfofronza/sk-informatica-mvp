@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SK Informática — Baixa de Estoque</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; padding: 1rem; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; padding: 0.8rem 1.2rem; border-radius: 6px; margin-bottom: 1rem; }
+    header a { color: #93c5fd; text-decoration: none; font-weight: bold; }
+    .card { background: #fff; padding: 1.25rem; border-radius: 6px; max-width: 520px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .toast-sucesso { background: #dcfce7; color: #166534; border-left: 5px solid #16a34a; padding: 0.9rem; border-radius: 4px; margin-bottom: 1rem; font-weight: bold; }
+    .toast-erro { background: #fee2e2; color: #991b1b; border-left: 5px solid #dc2626; padding: 0.9rem; border-radius: 4px; margin-bottom: 1rem; font-weight: bold; }
+    input { padding: 0.5rem; width: 80px; margin-right: 0.5rem; }
+    button { padding: 0.55rem 1rem; background: #1d4ed8; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>SK Informática</strong> — Estoque e Baixa de Peças</div>
+    <a href="{{ url_for('kanban') }}">Voltar ao Kanban</a>
+  </header>
+
+  <main class="card">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for categoria, msg in messages %}
+          <div role="status" aria-live="polite" class="toast-{{ categoria }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <h2>Itens em Inventário</h2>
+    {% for item in itens %}
+      <form method="POST">
+        <p>
+          <strong>{{ item['peca'] }}</strong> — Saldo atual: <strong>{{ item['quantidade'] }}</strong> unidades
+        </p>
+        <input type="hidden" name="item_id" value="{{ item['id'] }}">
+        <label for="consumo">Qtd. consumida:</label>
+        <input id="consumo" name="consumo" type="number" min="1" value="1" required>
+        <button type="submit">Confirmar Baixa</button>
+      </form>
+    {% endfor %}
+  </main>
+</body>
+</html>
