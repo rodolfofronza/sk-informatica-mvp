@@ -13,3 +13,7 @@ Protótipo funcional desenvolvido em **Python (Flask)** com banco de dados relac
 2. Instale a dependência principal pelo terminal na pasta do projeto:
    ```bash
    pip install flask
+
+3. Inicie o servidor local:
+   ```bash
+   python app.py
