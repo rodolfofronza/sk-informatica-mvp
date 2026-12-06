@@ -17,3 +17,14 @@ Protótipo funcional desenvolvido em **Python (Flask)** com banco de dados relac
 3. Inicie o servidor local:
    ```bash
    python app.py
+
+```markdown
+## Roteiro de Testes e Validação
+
+- **Credenciais de acesso:**
+  - **E-mail:** `tecnico@skinfo.local`
+  - **Senha:** `123456`
+- **Cenários validados:**
+  1. Login com credenciais válidas e redirecionamento para o painel Kanban.
+  2. Movimentação da O.S. `#23005` para a coluna **Concluído**.
+  3. Baixa de `1` unidade do item **SSD Kingston 1TB** no estoque (atualização de saldo de `50` para `49`).
