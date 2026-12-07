@@ -3,8 +3,10 @@ import sqlite3
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
 app = Flask(__name__)
-app.secret_key = "sk-informatica-mvp-secret"
-DB_PATH = "sk_informatica.db"
+app.secret_key = os.environ.get("SECRET_KEY", "sk-informatica-mvp-secret")
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "sk_informatica.db")
 
 
 def get_db():
@@ -74,6 +76,10 @@ def init_db():
     conn.close()
 
 
+# Garante a criação das tabelas e dados iniciais também quando rodado via Gunicorn no Render
+init_db()
+
+
 @app.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -127,7 +133,11 @@ def estoque():
     conn = get_db()
     if request.method == "POST":
         item_id = request.form.get("item_id")
-        consumo = int(request.form.get("consumo", 0))
+        try:
+            consumo = int(request.form.get("consumo", 0))
+        except ValueError:
+            consumo = 0
+
         item = conn.execute("SELECT * FROM estoque WHERE id = ?", (item_id,)).fetchone()
 
         if item and 0 < consumo <= item["quantidade"]:
@@ -155,5 +165,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
