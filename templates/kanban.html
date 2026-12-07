@@ -5,23 +5,184 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SK Informática — Quadro Kanban</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; padding: 1rem; }
-    header { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; padding: 0.8rem 1.2rem; border-radius: 6px; margin-bottom: 1rem; }
-    nav a { color: #93c5fd; text-decoration: none; margin-left: 1rem; font-weight: bold; }
-    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-    .col { background: #e2e8f0; padding: 1rem; border-radius: 6px; }
-    .os-card { background: #fff; padding: 0.9rem; border-radius: 6px; margin-top: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    .btn { display: inline-block; margin-top: 0.5rem; padding: 0.45rem 0.75rem; background: #16a34a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
-    .btn-estoque { background: #1d4ed8; text-decoration: none; }
+    :root {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8fafc;
+      margin: 0;
+      padding: 1rem;
+      font-size: 1rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.8rem 1.2rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .acessibilidade-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-right: 0.5rem;
+    }
+
+    .btn-acess {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #64748b;
+      border-radius: 4px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-acess:hover,
+    .btn-acess[aria-pressed="true"] {
+      background: #eab308;
+      color: #000000;
+      border-color: #eab308;
+    }
+
+    nav a {
+      color: #93c5fd;
+      text-decoration: none;
+      margin-left: 0.85rem;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .col {
+      background: #e2e8f0;
+      padding: 1rem;
+      border-radius: 6px;
+    }
+
+    .os-card {
+      background: #fff;
+      padding: 0.9rem;
+      border-radius: 6px;
+      margin-top: 0.75rem;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-estoque {
+      background: #1d4ed8;
+      text-decoration: none;
+    }
+
+    /* Modo de Alto Contraste ativo */
+    body.alto-contraste {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    body.alto-contraste header {
+      background: #000000 !important;
+      color: #ffff00 !important;
+      border: 2px solid #ffff00 !important;
+    }
+
+    body.alto-contraste nav a {
+      color: #ffff00 !important;
+      text-decoration: underline !important;
+    }
+
+    body.alto-contraste .col {
+      background: #000000 !important;
+      color: #ffffff !important;
+      border: 2px solid #ffffff !important;
+    }
+
+    body.alto-contraste .os-card {
+      background: #111111 !important;
+      color: #ffffff !important;
+      border: 2px solid #ffff00 !important;
+      box-shadow: none !important;
+    }
+
+    body.alto-contraste .btn,
+    body.alto-contraste .btn-estoque {
+      background: #ffff00 !important;
+      color: #000000 !important;
+      border: 2px solid #ffffff !important;
+      font-weight: bold !important;
+    }
+
+    body.alto-contraste .btn-acess {
+      background: #000000 !important;
+      color: #ffff00 !important;
+      border: 2px solid #ffff00 !important;
+    }
+
+    body.alto-contraste .btn-acess[aria-pressed="true"] {
+      background: #ffff00 !important;
+      color: #000000 !important;
+    }
   </style>
 </head>
 <body>
   <header>
     <div><strong>SK Informática</strong> — Painel de O.S.</div>
-    <nav>
-      <a href="{{ url_for('estoque') }}">Baixa de Estoque</a>
-      <a href="{{ url_for('logout') }}">Sair</a>
-    </nav>
+    <div class="header-actions">
+      <div class="acessibilidade-bar" role="group" aria-label="Controles de acessibilidade">
+        <button type="button" id="btn-contraste" class="btn-acess" aria-pressed="false" onclick="alternarContraste()">
+          Alto Contraste
+        </button>
+        <button type="button" class="btn-acess" aria-label="Diminuir tamanho da fonte" onclick="ajustarFonte(-2)">
+          A-
+        </button>
+        <button type="button" class="btn-acess" aria-label="Restaurar tamanho da fonte" onclick="ajustarFonte(0)">
+          A
+        </button>
+        <button type="button" class="btn-acess" aria-label="Aumentar tamanho da fonte" onclick="ajustarFonte(2)">
+          A+
+        </button>
+      </div>
+      <nav>
+        <a href="{{ url_for('estoque') }}">Baixa de Estoque</a>
+        <a href="{{ url_for('logout') }}">Sair</a>
+      </nav>
+    </div>
   </header>
 
   <main class="board">
@@ -50,5 +211,50 @@
       </section>
     {% endfor %}
   </main>
+
+  <script>
+    const CHAVE_CONTRASTE = 'sk_mvp_alto_contraste';
+    const CHAVE_FONTE = 'sk_mvp_tamanho_fonte';
+    const FONTE_PADRAO = 16;
+    let fonteAtual = FONTE_PADRAO;
+
+    function aplicarContraste(ativo) {
+      document.body.classList.toggle('alto-contraste', ativo);
+      const btn = document.getElementById('btn-contraste');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(ativo));
+      }
+      localStorage.setItem(CHAVE_CONTRASTE, ativo ? '1' : '0');
+    }
+
+    function alternarContraste() {
+      const ativoAtual = document.body.classList.contains('alto-contraste');
+      aplicarContraste(!ativoAtual);
+    }
+
+    function aplicarFonte(px) {
+      fonteAtual = Math.min(24, Math.max(14, px));
+      document.documentElement.style.fontSize = fonteAtual + 'px';
+      localStorage.setItem(CHAVE_FONTE, String(fonteAtual));
+    }
+
+    function ajustarFonte(delta) {
+      if (delta === 0) {
+        aplicarFonte(FONTE_PADRAO);
+      } else {
+        aplicarFonte(fonteAtual + delta);
+      }
+    }
+
+    (function carregarPreferencias() {
+      if (localStorage.getItem(CHAVE_CONTRASTE) === '1') {
+        aplicarContraste(true);
+      }
+      const fonteSalva = parseInt(localStorage.getItem(CHAVE_FONTE), 10);
+      if (!Number.isNaN(fonteSalva)) {
+        aplicarFonte(fonteSalva);
+      }
+    })();
+  </script>
 </body>
 </html>
